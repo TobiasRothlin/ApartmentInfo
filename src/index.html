@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apartment Info</title>
+
+  <!-- Tailwind CSS (CDN, no build step required) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- Three.js Import Map (no bundler required) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#" class="text-lg font-semibold tracking-tight text-white">
+        Apartment Info
+      </a>
+      <nav class="flex gap-6 text-sm text-slate-400">
+        <a href="#overview" class="hover:text-white transition-colors">Overview</a>
+        <a href="#preview-3d" class="hover:text-white transition-colors">3D View</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-12 space-y-16">
+    <!-- Hero / Overview -->
+    <section id="overview" class="space-y-4">
+      <h1 class="text-4xl font-bold tracking-tight text-white">
+        Welcome Home
+      </h1>
+      <p class="text-slate-400 max-w-2xl leading-relaxed">
+        Starter template for your Raspberry Pi static apartment site. Edit files inside
+        <code class="text-brand-500 bg-slate-900 px-1.5 py-0.5 rounded text-sm">src/</code>
+        and refresh your browser—no container rebuild needed.
+      </p>
+    </section>
+
+    <!-- 3D Scene Placeholder -->
+    <section id="preview-3d" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold text-white">3D Preview</h2>
+        <span class="text-xs text-slate-500">Powered by Three.js</span>
+      </div>
+      <div
+        id="scene-container"
+        class="scene-container rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden"
+      ></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    Served via Docker &amp; Nginx on Raspberry Pi
+  </footer>
+
+  <!-- Main App Entry Point -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
