@@ -4,7 +4,7 @@ services:
     container_name: apartment-info
     restart: unless-stopped
     ports:
-      - "${PORT:-8080}:80"
+      - "${PORT:-8081}:80"
     volumes:
       # Live bind mount: edits during dev or `git pull` on Raspberry Pi
       # take effect immediately without rebuilding or restarting the container.
