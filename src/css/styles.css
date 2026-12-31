@@ -1,21 +1,296 @@
-/* Custom base styles & overrides alongside Tailwind CSS */
+/* Full-viewport 3D canvas and clean HUD styling */
 
-:root {
-  color-scheme: dark;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-.scene-container {
-  position: relative;
+html,
+body {
+  margin: 0;
+  padding: 0;
   width: 100%;
-  height: 420px;
+  height: 100%;
+  overflow: hidden;
 }
 
-.scene-container canvas {
+.scene-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+.scene-viewport canvas {
   display: block;
   width: 100%;
   height: 100%;
+  outline: none;
+}
+
+.hud-panel {
+  background: rgba(15, 23, 42, 0.80);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.38);
+}
+
+.dock-btn {
+  padding: 0.40rem 0.78rem;
+  border-radius: 0.75rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.dock-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.dock-btn.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.dock-btn-xray.active {
+  color: #e0f2fe;
+  background: rgba(14, 165, 233, 0.32);
+  border-color: rgba(56, 189, 248, 0.75);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+}
+
+.route-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.32rem 0.70rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.16s ease;
+  cursor: pointer;
+}
+
+.route-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.route-pill-btn.active {
+  background: rgba(14, 165, 233, 0.28);
+  border-color: rgba(125, 211, 252, 0.85);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
+}
+
+.level-pill-btn {
+  padding: 0.26rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.70rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.16s ease;
+  cursor: pointer;
+}
+
+.level-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.level-pill-btn.active {
+  background: rgba(20, 184, 166, 0.30);
+  border-color: rgba(94, 234, 212, 0.85);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.28);
+}
+
+.dock-btn-primary {
+  padding: 0.42rem 0.92rem;
+  border-radius: 0.75rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.dock-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.6);
+}
+
+/* Floating 3D Pin over Apartment A4.1 in Hotel Mode */
+.hotel-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(244, 63, 94, 0.8);
+  color: #ffffff;
+  font-size: 0.75rem;
+  box-shadow: 0 8px 22px rgba(225, 29, 72, 0.35);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.2s ease;
+}
+
+.hotel-pin.hidden,
+.poi-pin.hidden,
+.zone-pin.hidden,
+.house-pin.hidden,
+.room-pin.hidden {
+  display: none;
+}
+
+/* Clickable Interior Zone Badges in Cutaway View */
+.zone-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.20rem 0.56rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #f8fafc;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.35);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.zone-pin:hover {
+  background: rgba(15, 118, 110, 0.94);
+  border-color: rgba(94, 234, 212, 0.85);
+  transform: translate(-50%, -105%) scale(1.04);
+}
+
+/* Subtle Rooftop Badges for All 8 Houses (Haus A through Haus H) */
+.house-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  padding: 0.16rem 0.48rem;
+  border-radius: 0.5rem;
+  background: rgba(15, 23, 42, 0.66);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  color: #e2e8f0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Hotel Guide POI Markers */
+.poi-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.60rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #f8fafc;
+  font-size: 0.69rem;
+  font-weight: 500;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.32);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.poi-pin:hover,
+.poi-pin.active {
+  background: rgba(180, 83, 9, 0.92);
+  border-color: rgba(253, 224, 71, 0.85);
+  transform: translate(-50%, -104%) scale(1.04);
+}
+
+.poi-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 9999px;
+  background: #fbbf24;
+}
+
+.hotel-pin:hover,
+.hotel-pin.hovered {
+  background: rgba(190, 18, 60, 0.95);
+  transform: translate(-50%, -105%) scale(1.05);
+}
+
+.pin-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  background: #fb7185;
+  box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.28);
+  animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(244, 63, 94, 0.08);
+  }
+}
+
+/* Floating Room Labels in Apartment Mode */
+.room-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  padding: 0.24rem 0.52rem;
+  border-radius: 0.55rem;
+  background: rgba(15, 23, 42, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+}
+
+.room-pin:hover,
+.room-pin.active {
+  background: rgba(190, 18, 60, 0.92);
+  border-color: rgba(251, 113, 133, 0.85);
 }

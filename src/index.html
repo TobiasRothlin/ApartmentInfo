@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Apartment Info</title>
+  <title>Peaks Place Laax · 3D Hotel Wayfinding &amp; Apartment A4.1</title>
 
   <!-- Tailwind CSS (CDN, no build step required) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -12,11 +12,9 @@
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#f0f7ff',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
+            accent: {
+              500: '#e11d48',
+              600: '#be123c',
             },
           },
         },
@@ -37,50 +35,195 @@
     }
   </script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
-  <!-- Header -->
-  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-10">
-    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-      <a href="#" class="text-lg font-semibold tracking-tight text-white">
-        Apartment Info
-      </a>
-      <nav class="flex gap-6 text-sm text-slate-400">
-        <a href="#overview" class="hover:text-white transition-colors">Overview</a>
-        <a href="#preview-3d" class="hover:text-white transition-colors">3D View</a>
-      </nav>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden select-none antialiased">
+  <!-- Full-Viewport 3D Canvas -->
+  <div id="scene-container" class="scene-viewport"></div>
+
+  <!-- Projected 3D Marker Layer -->
+  <div id="markers-layer" class="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+    <!-- 8 House Badges (Haus A through Haus H) -->
+    <div id="house-pins-container"></div>
+
+    <!-- Hotel Mode Pin for Apartment A4.1 -->
+    <button
+      id="hotel-apt-pin"
+      type="button"
+      class="hotel-pin pointer-events-auto"
+      title="Click to fly into Apartment A4.1"
+    >
+      <span class="pin-dot"></span>
+      <span class="pin-text">
+        <strong>Apt. A4.1</strong>
+        <span class="text-rose-200/90 text-[11px] font-normal ml-1">Haus A · Fl. 4 (10. OG)</span>
+      </span>
+    </button>
+
+    <!-- Hotel Mode POIs -->
+    <div id="poi-pins-container"></div>
+
+    <!-- Cutaway Mode Clickable Interior Room & Floor Zone Badges -->
+    <div id="zone-pins-container"></div>
+
+    <!-- Apartment Mode Room Pins -->
+    <div id="room-pins-container"></div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <header class="fixed top-4 left-4 right-4 z-20 flex flex-wrap items-start justify-between gap-3 pointer-events-none">
+    <!-- Property Identity Card -->
+    <div class="hud-panel pointer-events-auto flex items-center gap-4 px-4 py-3 rounded-2xl">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#e11d48]"></span>
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">
+            Peaks Place Laax
+          </h1>
+          <span id="mode-badge" class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-200">
+            Hotel View
+          </span>
+          <span class="hidden md:inline-block text-[10px] tracking-wide px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/25">
+            Via Uletsch 1a–1h · WSW 256°
+          </span>
+        </div>
+        <p class="text-xs text-slate-300 mt-0.5">
+          Haus A · Floor 4 (10. OG Attika) · Apt. A4.1 · 3.5 Zimmer · 70 m² + 11.85 m² Balcony
+        </p>
+      </div>
+
+      <button
+        id="btn-back-hotel"
+        type="button"
+        class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-medium text-white transition cursor-pointer"
+      >
+        ← Back to Hotel
+      </button>
+    </div>
+
+    <!-- Right Inspector Stack (Wayfinding Route Card, Hotel POI Card, or Apartment Room Card) -->
+    <div class="flex flex-col items-end gap-2">
+      <!-- Active Wayfinding Route Step-by-Step Card -->
+      <aside
+        id="route-info-card"
+        class="hud-panel pointer-events-auto hidden w-80 sm:w-96 px-4 py-3 rounded-2xl"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="route-color-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">3D Renter Wayfinding</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="route-walk-time" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-amber-200"></span>
+            <button id="btn-close-route" type="button" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
+          </div>
+        </div>
+        <div id="route-info-title" class="text-sm sm:text-base font-semibold text-white mt-1"></div>
+        <ol id="route-steps-list" class="mt-2 space-y-1 text-[11.5px] text-slate-200 leading-snug"></ol>
+        <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between">
+          <span class="text-[10.5px] text-slate-400">Cutaway shows underground garages, Spa &amp; lifts</span>
+          <button id="btn-route-enter-apt" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200 cursor-pointer">
+            Inspect Apt. A4.1 →
+          </button>
+        </div>
+      </aside>
+
+      <!-- Active Hotel POI Info Card -->
+      <aside
+        id="poi-info-card"
+        class="hud-panel pointer-events-auto hidden w-76 sm:w-80 px-4 py-3 rounded-2xl"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] uppercase tracking-wider text-amber-300">Hotel Guide</span>
+          <button id="btn-close-poi" type="button" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div id="poi-info-title" class="text-base font-semibold text-white mt-0.5"></div>
+        <div id="poi-info-sub" class="text-xs text-amber-200/90 mt-0.5"></div>
+        <p id="poi-info-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+      </aside>
+
+      <!-- Active Room Inspector Card (Apartment Mode) -->
+      <aside
+        id="room-info-card"
+        class="hud-panel pointer-events-auto hidden w-72 px-4 py-3 rounded-2xl"
+      >
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Apartment A4.1 · 1:100 CAD</div>
+        <div id="room-info-name" class="text-base font-semibold text-white mt-0.5">Wohnen / Kochen</div>
+        <div class="flex items-center justify-between mt-0.5 text-xs text-slate-300">
+          <span id="room-info-en">Living, Dining &amp; Kitchen</span>
+          <span id="room-info-area" class="font-semibold text-rose-300">22.85 m²</span>
+        </div>
+        <p id="room-info-desc" class="text-[11.5px] text-slate-300/90 mt-1.5 leading-relaxed"></p>
+      </aside>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-12 space-y-16">
-    <!-- Hero / Overview -->
-    <section id="overview" class="space-y-4">
-      <h1 class="text-4xl font-bold tracking-tight text-white">
-        Welcome Home
-      </h1>
-      <p class="text-slate-400 max-w-2xl leading-relaxed">
-        Starter template for your Raspberry Pi static apartment site. Edit files inside
-        <code class="text-brand-500 bg-slate-900 px-1.5 py-0.5 rounded text-sm">src/</code>
-        and refresh your browser—no container rebuild needed.
-      </p>
-    </section>
+  <!-- Bottom Control Dock -->
+  <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 pointer-events-none w-[calc(100%-1.5rem)] max-w-4xl">
+    <!-- Cutaway Floor / Level Filter Bar (visible whenever Inside Hotel Cutaway is active!) -->
+    <div id="level-filter-bar" class="hud-panel pointer-events-auto hidden flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl border-sky-400/35">
+      <span class="text-[10.5px] font-semibold uppercase tracking-wider text-teal-300 mr-1">Floor Cutaway:</span>
+      <button type="button" data-level="all" class="level-pill-btn active">All Levels</button>
+      <button type="button" data-level="level-m" class="level-pill-btn">Lobby, s’nani &amp; Spa (M)</button>
+      <button type="button" data-level="level-zg" class="level-pill-btn">Skiraum &amp; Mailboxes (ZG)</button>
+      <button type="button" data-level="garage-1" class="level-pill-btn">Garage -1 (1. UG)</button>
+      <button type="button" data-level="garage-2" class="level-pill-btn">Garage -2 · Stalls 105/106</button>
+    </div>
 
-    <!-- 3D Scene Placeholder -->
-    <section id="preview-3d" class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-white">3D Preview</h2>
-        <span class="text-xs text-slate-500">Powered by Three.js</span>
-      </div>
-      <div
-        id="scene-container"
-        class="scene-container rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden"
-      ></div>
-    </section>
-  </main>
+    <!-- Renter Indoor Wayfinding Routes Bar (Hotel Mode) -->
+    <div id="wayfinding-bar" class="hud-panel pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300 mr-1">Routes:</span>
+      <div id="route-buttons-container" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+    </div>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-    Served via Docker &amp; Nginx on Raspberry Pi
+    <!-- Hotel Mode Controls -->
+    <div id="hotel-controls" class="hud-panel pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 rounded-2xl">
+      <button id="btn-hotel-overview" type="button" class="dock-btn active">
+        Overview
+      </button>
+      <button id="btn-hotel-photo" type="button" class="dock-btn">
+        Forecourt
+      </button>
+      <button id="btn-toggle-xray" type="button" class="dock-btn dock-btn-xray">
+        Inside Hotel (Cutaway)
+      </button>
+      <button id="btn-toggle-houses" type="button" class="dock-btn active">
+        Houses A–H: On
+      </button>
+      <button id="btn-toggle-pois" type="button" class="dock-btn active">
+        Guide: On
+      </button>
+      <div class="w-px h-5 bg-white/15 mx-0.5 hidden sm:block"></div>
+      <button id="btn-enter-apt" type="button" class="dock-btn-primary">
+        Fly Into Apt. A4.1 →
+      </button>
+    </div>
+
+    <!-- Apartment Mode Controls -->
+    <div id="apartment-controls" class="hud-panel pointer-events-auto hidden flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-2xl">
+      <button id="btn-apt-topdown" type="button" class="dock-btn active">
+        3D Top-Down
+      </button>
+      <button id="btn-apt-plan" type="button" class="dock-btn">
+        1:100 Flat Plan
+      </button>
+      <button id="btn-apt-persp" type="button" class="dock-btn">
+        3D Perspective
+      </button>
+      <button id="btn-apt-back" type="button" class="dock-btn">
+        North / Rear
+      </button>
+      <div class="w-px h-5 bg-white/15 mx-1 hidden sm:block"></div>
+      <button id="btn-toggle-context" type="button" class="dock-btn active">
+        Hotel Context: On
+      </button>
+      <button id="btn-toggle-labels" type="button" class="dock-btn active">
+        Labels: On
+      </button>
+    </div>
+
+    <!-- Interaction Hint -->
+    <p id="interaction-hint" class="text-[11px] text-slate-900/80 bg-white/70 backdrop-blur-sm px-3 py-0.5 rounded-full shadow-sm">
+      Drag to orbit · Scroll to zoom · Click a Route or "Inside Hotel (X-Ray)" to explore underground · Click red Apt. A4.1 to enter
+    </p>
   </footer>
 
   <!-- Main App Entry Point -->
